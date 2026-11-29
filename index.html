@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0b12">
-<title>🎵 Editor de Músicas v26</title>
+<title>🎵 Editor de Músicas v27</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/browser-id3-writer@6.0.0/dist/browser-id3-writer.min.js"></script>
 <style>
@@ -241,8 +241,8 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
 <datalist id="listaArtistas"></datalist>
 
 <div class="header">
-  <h1>🎵 Editor de Músicas <span style="font-size:12px;background:var(--purple);color:#1a0033;padding:2px 8px;border-radius:8px">v26</span></h1>
-  <div class="sub">🎯 1 traço = artista antes • 2 traços = artista no meio • 🔄 Trocar • 🧠 Aprende com correções</div>
+  <h1>🎵 Editor de Músicas <span style="font-size:12px;background:var(--purple);color:#1a0033;padding:2px 8px;border-radius:8px">v27</span></h1>
+  <div class="sub">🎯 Lista de artistas e gêneros começa VAZIA — o código só aprende com você</div>
   <div class="stats">
     <span>📄 <b id="stTotal">0</b></span>
     <span>✅ <b class="ok" id="stOk">0</b></span>
@@ -277,7 +277,7 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
 
 <div class="box">
   <div class="box-head">
-    <label>🎨 Artistas e bandas</label>
+    <label>🎨 Artistas e bandas (aprendidos)</label>
     <span class="badge" id="artContador">0</span>
     <button class="b5" data-toggle="artBox" style="padding:6px 12px;font-size:12px;min-height:36px">👁️</button>
   </div>
@@ -292,7 +292,7 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
       <button class="b6" id="btnAddArt">➕</button>
     </div>
     <div class="inp-row">
-      <button class="b2" id="btnAddArtAtual" style="flex:1">➕ Adicionar das músicas</button>
+      <button class="b2" id="btnAddArtAtual" style="flex:1">➕ Adicionar das músicas carregadas</button>
     </div>
     <div class="hint" style="margin-top:10px;margin-bottom:6px">📥 Colar lista em massa:</div>
     <textarea class="inp" id="artMassa" placeholder="Alceu Valença, Gusttavo Lima&#10;Zeca Pagodinho"></textarea>
@@ -310,7 +310,6 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
       </div>
     </div>
     <div class="inp-row" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border2)">
-      <button class="b5" id="btnResetArt" style="flex:1">↺ Padrão</button>
       <button class="b2" id="btnExportArt" style="flex:1">📤 Exportar</button>
       <button class="b1" id="btnImportArt" style="flex:1">📥 Importar</button>
       <button class="b4" id="btnZerarArt" style="flex:1">🗑️ Zerar</button>
@@ -336,16 +335,17 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
 </div>
 
 <div class="box">
-  <div class="box-head"><label>✅ Aplicar em TODAS as músicas</label></div>
+  <div class="box-head"><label>✅ Aplicar nas músicas</label></div>
   <div class="row-2">
     <div><label>ID inicial</label><input type="number" id="idInicial" value="1" min="1" class="inp-small"></div>
-    <div><label>Gênero</label><input type="text" id="generoGeral" value="Music" class="inp-small"></div>
+    <div><label>Gênero</label><input type="text" id="generoGeral" value="" placeholder="Ex: Pop, MPB..." class="inp-small"></div>
   </div>
   <div class="inp-row">
-    <button class="b1" id="btnAplicarGenero" style="flex:1">🎼 Aplicar gênero em TODAS</button>
-    <button class="b2" id="btnAplicarId" style="flex:1">🔢 Aplicar IDs em TODAS</button>
+    <button class="b1" id="btnAplicarGenero" style="flex:1">🎼 Aplicar gênero</button>
+    <button class="b2" id="btnAplicarId" style="flex:1">🔢 Aplicar IDs</button>
   </div>
   <button class="b6" id="btnAplicarTudo" style="width:100%;margin-top:8px">✅ Aplicar gênero + IDs em TODAS</button>
+  <div class="hint" style="margin-top:6px">⚠️ Vai pedir confirmação antes de sobrescrever.</div>
 </div>
 
 <div class="acoes-sec">
@@ -354,7 +354,6 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
   <button class="b1" id="btnReanalisar">🔄 Re-analisar</button>
   <button class="b5" id="btnReset">↺ Resetar</button>
   <button class="b4" id="btnClear">🗑️ Limpar tudo</button>
-  <button class="b5 full" id="btnDemo">🎯 Testar exemplo</button>
   <button class="b6 full" id="btnBrain">🧠 Ver Aprendizados</button>
 </div>
 
@@ -413,7 +412,7 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <h3 id="modalTitle">Título</h3>
-    <p id="modalMsg" style="color:var(--txt2);text-align:center;margin-bottom:16px">Mensagem</p>
+    <p id="modalMsg" style="color:var(--txt2);text-align:center;margin-bottom:16px;white-space:pre-line">Mensagem</p>
     <div class="btns">
       <button class="btn-cancel" id="modalCancel">Cancelar</button>
       <button class="btn-ok" id="modalOk">OK</button>
@@ -440,13 +439,20 @@ textarea.inp{min-height:90px;resize:vertical;font-size:14px;line-height:1.4}
       <button class="btn-ok" id="ensOk">✅ Aplicar em TODAS</button>
     </div>
   </div>
-</div><script>
+</div>
+
+<script>
 (function(){
 'use strict';
 
 /* ============================================================
-   🔧 v26 — DICIONÁRIOS BASE
+   🔧 v27 — DICIONÁRIOS BASE (LIMPOS)
+   ============================================================
+   - Nenhuma lista de artistas/bandas pré-cadastrada
+   - Nenhuma lista de gêneros pré-cadastrada
+   - Tudo é aprendido conforme você usa
    ============================================================ */
+
 var ABREV_PADRAO = {
   'você':'vc','voce':'vc','vocês':'vcs','voces':'vcs',
   'por':'p.','para':'pra','com':'c/','sem':'s/',
@@ -552,71 +558,18 @@ var LIXO_BASE = [
 
 var FEAT_RE = /\s+(feat\.?|ft\.?|part\.?|participação|participacao)\s+/i;
 
-var ARTISTAS_BASE = [
-  'Alcione','Alceu Valença','Cartola','Clara Nunes','Djavan',
-  'Emílio Santiago','Wando','Xande de Pilares','Zé Cantor',
-  'Zeca Pagodinho','Beth Carvalho','Martinho da Vila','Fundo de Quintal',
-  'Jorge Aragão','Dona Ivone Lara','Paulinho da Viola',
-  'Chico Buarque','Caetano Veloso','Gilberto Gil','Gal Costa','Maria Bethânia',
-  'Elis Regina','Tom Jobim','Vinicius de Moraes','João Gilberto',
-  'Roberto Carlos','Erasmo Carlos','Tim Maia','Jorge Ben Jor',
-  'Novos Baianos','Raul Seixas','Legião Urbana','Titãs',
-  'Paralamas do Sucesso','Barão Vermelho','Cazuza','Renato Russo',
-  'Cássia Eller','Marisa Monte','Adriana Calcanhotto','Zélia Duncan',
-  'Ana Carolina','Seu Jorge','Marcelo D2','Criolo','Racionais MCs',
-  'Ludmilla','Anitta','Ivete Sangalo','Claudia Leitte','Bell Marques',
-  'Chiclete com Banana','Asa de Águia','Ara Ketu','É o Tchan',
-  'Harmonia do Samba','Psirico','Leo Santana','Wesley Safadão',
-  'Gusttavo Lima','Luan Santana','Jorge e Mateus',
-  'Matheus e Kauan','Henrique e Juliano','Zé Neto e Cristiano',
-  'Marília Mendonça','Maiara e Maraísa',
-  'Chitãozinho e Xororó','Chrystian e Ralf',
-  'Leandro e Leonardo','João Paulo e Daniel','Rick e Renner',
-  'Chico Rey e Paraná','Gino e Geno','Tião Carreiro e Pardinho',
-  'Pena Branca e Xavantinho','Almir Sater','Renato Teixeira',
-  'Sérgio Reis','Péricles','Thiaguinho','Ferrugem',
-  'Dilsinho','Mumuzinho','Sorriso Maroto','Exaltasamba','Revelação',
-  'Katinguelê','Negritude Junior','Soweto','Raça Negra',
-  'Brasas do Forró','Augeboys','Fernandinha','Vitinho Imperador',
-  'Jota Quest','Skank','Capital Inicial','Charlie Brown Jr','CPM 22',
-  'Los Hermanos','O Rappa','Detonautas','NX Zero','Fresno',
-  'Madonna','Michael Jackson','Prince','Whitney Houston','Mariah Carey',
-  'Celine Dion','Cher','Tina Turner','Aretha Franklin','Diana Ross',
-  'The Weeknd','Drake','Beyoncé','Rihanna','Lady Gaga','Katy Perry',
-  'Taylor Swift','Adele','Ed Sheeran','Bruno Mars','Justin Bieber',
-  'Ariana Grande','Dua Lipa','Billie Eilish','Olivia Rodrigo','Harry Styles',
-  'The Beatles','John Lennon','Paul McCartney','George Harrison','Ringo Starr',
-  'Rolling Stones','Queen','Freddie Mercury','Led Zeppelin','Pink Floyd',
-  'David Bowie','Elton John','Bob Dylan','Bob Marley','ABBA','Bee Gees',
-  'George Michael','Wham','Cyndi Lauper','Bon Jovi','U2',
-  'Coldplay','Radiohead','Nirvana','Pearl Jam','Red Hot Chili Peppers',
-  'Metallica','Iron Maiden','AC/DC','Guns N Roses','Aerosmith',
-  'Foreigner','Journey','Chicago','Eagles','Fleetwood Mac','Toto',
-  'Bruno & Marrone','Armandinho','Michel Teló','Jota Quest','Brasas do Forró',
-  'Miguel Alves'
-];
-
-var GENEROS = {
-  'Sertanejo':['Gusttavo Lima','Luan Santana','Jorge e Mateus','Matheus e Kauan','Henrique e Juliano','Zé Neto e Cristiano','Marília Mendonça','Maiara e Maraísa','Chitãozinho e Xororó','Chrystian e Ralf','Leandro e Leonardo','João Paulo e Daniel','Rick e Renner','Chico Rey e Paraná','Gino e Geno','Tião Carreiro e Pardinho','Bruno & Marrone','Michel Teló','Almir Sater','Renato Teixeira','Sérgio Reis','Pena Branca e Xavantinho','Miguel Alves'],
-  'Samba':['Alcione','Cartola','Clara Nunes','Zeca Pagodinho','Beth Carvalho','Martinho da Vila','Fundo de Quintal','Jorge Aragão','Dona Ivone Lara','Paulinho da Viola','Xande de Pilares','Péricles','Thiaguinho','Ferrugem','Dilsinho','Mumuzinho','Sorriso Maroto','Exaltasamba','Revelação','Katinguelê','Negritude Junior','Soweto','Raça Negra'],
-  'Rock':['Legião Urbana','Titãs','Paralamas do Sucesso','Barão Vermelho','Cazuza','Renato Russo','Cássia Eller','Jota Quest','Skank','Capital Inicial','Charlie Brown Jr','CPM 22','Los Hermanos','O Rappa','Detonautas','NX Zero','Fresno','The Beatles','John Lennon','Paul McCartney','Rolling Stones','Queen','Freddie Mercury','Led Zeppelin','Pink Floyd','David Bowie','Elton John','Bob Dylan','Nirvana','Pearl Jam','Red Hot Chili Peppers','Metallica','Iron Maiden','AC/DC','Guns N Roses','Aerosmith','Foreigner','Journey','Chicago','Eagles','Fleetwood Mac','Toto','U2','Coldplay','Radiohead'],
-  'MPB':['Chico Buarque','Caetano Veloso','Gilberto Gil','Gal Costa','Maria Bethânia','Elis Regina','Tom Jobim','Vinicius de Moraes','João Gilberto','Marisa Monte','Adriana Calcanhotto','Zélia Duncan','Ana Carolina','Djavan','Emílio Santiago'],
-  'Gospel':['Fernandinha'],
-  'Funk':['Ludmilla','Anitta','MC'],
-  'Axé':['Ivete Sangalo','Claudia Leitte','Bell Marques','Chiclete com Banana','Asa de Águia','Ara Ketu','É o Tchan','Harmonia do Samba'],
-  'Forró':['Brasas do Forró','Augeboys','Wesley Safadão','Leo Santana','Psirico']
-};
-var GENERO_POR_ARTISTA = {};
-Object.keys(GENEROS).forEach(function(g){
-  GENEROS[g].forEach(function(a){ GENERO_POR_ARTISTA[norm(a)] = g; });
-});
+/* ============================================================
+   🔧 v27 — GÊNEROS VAZIOS (aprendidos sob demanda)
+   ============================================================ */
+var GENEROS = {}; // começa vazio!
+var GENERO_POR_ARTISTA = {}; // começa vazio!
 
 var State = {
   musicas: [],
   idc: 0,
   jsonMinificado: false,
   jsonAtual: '',
-  brain: { lixo:{}, artistas:{}, titulos:{}, regras:[], correcoes:{} },
+  brain: { lixo:{}, artistas:{}, titulos:{}, regras:[], correcoes:{}, generos:{} },
   aliases: {},
   abrev: {},
   artistasConhecidos: {},
@@ -629,11 +582,12 @@ var State = {
 };
 
 var KEYS = {
-  brain:'editor_musicas_brain_v26',
-  abrev:'editor_musicas_abrev_v26',
-  art:'editor_musicas_artistas_v26',
-  alias:'editor_musicas_aliases_v26',
-  busca:'editor_musicas_busca_v26'
+  brain:'editor_musicas_brain_v27',
+  abrev:'editor_musicas_abrev_v27',
+  art:'editor_musicas_artistas_v27',
+  alias:'editor_musicas_aliases_v27',
+  busca:'editor_musicas_busca_v27',
+  generos:'editor_musicas_generos_v27'
 };
 
 function $(id){ return document.getElementById(id); }
@@ -738,6 +692,10 @@ function salvarBrainReal(){
 var salvarBrain = debounce(salvarBrainReal,1500);
 function salvarAbrev(){ safeSetItem(KEYS.abrev, JSON.stringify(State.abrev)); renderAbrev(); }
 function salvarAliases(){ safeSetItem(KEYS.alias, JSON.stringify(State.aliases)); }
+function salvarGeneros(){
+  safeSetItem(KEYS.generos, JSON.stringify(State.brain.generos||{}));
+  rebuildGeneroMap();
+}
 function salvarArtistas(){
   setSaveStatus('saving');
   var arr=Object.keys(State.artistasConhecidos).map(function(k){ return State.artistasConhecidos[k]; });
@@ -747,6 +705,17 @@ function salvarArtistas(){
   return ok;
 }
 
+function rebuildGeneroMap(){
+  GENERO_POR_ARTISTA = {};
+  var gmap = State.brain.generos || {};
+  Object.keys(gmap).forEach(function(genero){
+    var artistas = gmap[genero] || [];
+    artistas.forEach(function(a){
+      if(a) GENERO_POR_ARTISTA[norm(a)] = genero;
+    });
+  });
+}
+
 function atualizarDatalist(){
   var dl=$('listaArtistas'); if(!dl) return;
   var arr=Object.keys(State.artistasConhecidos).map(function(k){ return State.artistasConhecidos[k]; }).sort();
@@ -754,7 +723,8 @@ function atualizarDatalist(){
 }
 
 function carregarTudo(){
-  var raw=safeGetItem(KEYS.brain) || safeGetItem('editor_musicas_brain_v25') || safeGetItem('editor_musicas_brain_v24');
+  // Cérebro
+  var raw=safeGetItem(KEYS.brain);
   if(raw){ try{
     var o=JSON.parse(raw);
     State.brain.lixo=o.lixo||{};
@@ -762,29 +732,34 @@ function carregarTudo(){
     State.brain.titulos=o.titulos||{};
     State.brain.regras=o.regras||[];
     State.brain.correcoes=o.correcoes||{};
+    State.brain.generos=o.generos||{};
   }catch(e){} }
 
-  var rawArt=safeGetItem(KEYS.art) || safeGetItem('editor_musicas_artistas_v25') || safeGetItem('editor_musicas_artistas_v24');
+  // Artistas (começa vazio!)
+  var rawArt=safeGetItem(KEYS.art);
   var arrArt=null;
   if(rawArt){ try{ arrArt=JSON.parse(rawArt); }catch(e){} }
+  State.artistasConhecidos={};
   if(Array.isArray(arrArt) && arrArt.length>0){
-    State.artistasConhecidos={};
     arrArt.forEach(function(a){ if(typeof a==='string') State.artistasConhecidos[norm(a)]=a; });
-  } else {
-    State.artistasConhecidos={};
-    ARTISTAS_BASE.forEach(function(a){ State.artistasConhecidos[norm(a)]=a; });
-    salvarArtistas();
   }
+  // NÃO carrega ARTISTAS_BASE porque agora está vazio
 
-  var rawAb=safeGetItem(KEYS.abrev) || safeGetItem('editor_musicas_abrev_v25') || safeGetItem('editor_musicas_abrev_v24');
+  // Abreviações
+  var rawAb=safeGetItem(KEYS.abrev);
   if(rawAb){ try{ State.abrev=JSON.parse(rawAb); }catch(e){ State.abrev=Object.assign({},ABREV_PADRAO); } }
   else State.abrev=Object.assign({},ABREV_PADRAO);
 
-  var rawAl=safeGetItem(KEYS.alias) || safeGetItem('editor_musicas_aliases_v25') || safeGetItem('editor_musicas_aliases_v24');
+  // Aliases
+  var rawAl=safeGetItem(KEYS.alias);
   if(rawAl){ try{ State.aliases=JSON.parse(rawAl); }catch(e){ State.aliases={}; } }
 
+  // Cache de busca
   var rawBusca=safeGetItem(KEYS.busca);
   if(rawBusca){ try{ State.cache.busca=JSON.parse(rawBusca); }catch(e){} }
+
+  // Reconstrói mapa de gêneros
+  rebuildGeneroMap();
 }
 
 function snapshot(){
@@ -795,18 +770,6 @@ function snapshot(){
   State.historico.push(JSON.stringify(snap));
   if(State.historico.length>30) State.historico.shift();
   State.histIdx = State.historico.length-1;
-}
-function desfazer(){
-  if(State.histIdx<=0){ toast('Nada pra desfazer.','w'); return; }
-  State.histIdx--;
-  aplicarSnapshot(State.historico[State.histIdx]);
-  toast('↶ Desfeito','i');
-}
-function refazer(){
-  if(State.histIdx>=State.historico.length-1){ toast('Nada pra refazer.','w'); return; }
-  State.histIdx++;
-  aplicarSnapshot(State.historico[State.histIdx]);
-  toast('↷ Refeito','i');
 }
 function aplicarSnapshot(str){
   try{
@@ -829,11 +792,6 @@ function adicionarRegra(texto){
   var regras=State.brain.regras||[];
   for(var i=0;i<regras.length;i++){ if(norm(regras[i])===norm(t)) return false; }
   regras.push(t); State.brain.regras=regras; salvarBrain(); return true;
-}
-function removerRegra(texto){
-  var t=norm(texto);
-  State.brain.regras=(State.brain.regras||[]).filter(function(r){ return norm(r)!==t; });
-  salvarBrain();
 }
 function aplicarRegrasTexto(texto){
   if(!texto) return texto;
@@ -932,25 +890,17 @@ function abreviarPalavra(p){
   if(p.length<=7) return p;
   return p.slice(0,5)+'.';
 }
-function abreviarTexto(txt,limite){
-  if(!txt) return '';
-  if(txt.length<=limite) return txt;
-  var palavras=txt.split(/\s+/);
-  var abreviado=palavras.map(function(p){
-    var m=p.match(/^([\/\-–—(]?)([A-Za-zÀ-Ýà-ÿ]+)([\/\-–—),.]?)$/);
-    if(!m) return p;
-    return m[1]+abreviarPalavra(m[2])+m[3];
-  }).join(' ');
-  if(abreviado.length<=limite) return abreviado;
-  var palavras2=abreviado.split(/\s+/);
-  while(palavras2.length>2 && palavras2.join(' ').length>limite) palavras2.pop();
-  abreviado=palavras2.join(' ');
-  if(abreviado.length>limite){
-    var corte=abreviado.slice(0,limite);
-    var ultimoEspaco=corte.lastIndexOf(' ');
-    abreviado=ultimoEspaco>limite*0.5?corte.slice(0,ultimoEspaco):corte;
-  }
-  return abreviado.trim();
+function abreviarTitulo(tit){
+  if(!tit) return '';
+  var palavras = tit.split(/\s+/).filter(Boolean);
+  var out = palavras.map(function(p){
+    var k = norm(p);
+    if(State.abrev[k]) return State.abrev[k];
+    if(State.abrev[p]) return State.abrev[p];
+    if(p.length >= 8) return p.slice(0,5);
+    return p;
+  });
+  return out.join('').replace(/\./g,'');
 }
 
 function capitalizar(s){
@@ -1050,7 +1000,6 @@ function scoreCandidato(artist,title){
   if(tP<aP) sc-=0.1;
   if(tagPareceCanal(artist)) sc-=0.5;
   if(/^\d+$/.test(aK)) sc-=0.4;
-  if(/\b(amor|saudade|coracao|paixao|beijo|abraco|vida|ceu|mar|sol|noite|dia|festa|dor)\b/i.test(title)) sc+=0.15;
   return Math.max(0,Math.min(1,sc));
 }
 function parseNome(nomeOriginal){
@@ -1275,18 +1224,6 @@ function sanitizeTitulo(s){
   x=x.replace(/\s+/g,' ');
   return x.trim();
 }
-function abreviarTitulo(tit){
-  if(!tit) return '';
-  var palavras = tit.split(/\s+/).filter(Boolean);
-  var out = palavras.map(function(p){
-    var k = norm(p);
-    if(State.abrev[k]) return State.abrev[k];
-    if(State.abrev[p]) return State.abrev[p];
-    if(p.length >= 8) return p.slice(0,5);
-    return p;
-  });
-  return out.join('').replace(/\./g,'');
-}
 function gerarNome(m,ext){
   var extLower = String(ext||'').toLowerCase();
   var LIMITE = 40;
@@ -1366,7 +1303,7 @@ async function buscarMusicBrainz(termo){
   _ultimaBuscaRede = Date.now();
   try{
     var resp = await fetch('https://musicbrainz.org/ws/2/artist?query='+encodeURIComponent(termo)+'&fmt=json&limit=4', {
-      headers: { 'User-Agent': 'EditorMusicas/26 (contato@exemplo.com)' }
+      headers: { 'User-Agent': 'EditorMusicas/27 (contato@exemplo.com)' }
     });
     if(!resp.ok) return null;
     var data = await resp.json();
@@ -1502,12 +1439,38 @@ function buscarArtistaPorNome(mid, termo){
   toast('🆕 Artista novo salvo: '+m.artist,'save');
 }
 
-function inferirGenero(artist){
-  if(!artist) return 'Music';
-  var k=norm(artist);
-  if(GENERO_POR_ARTISTA[k]) return GENERO_POR_ARTISTA[k];
-  var partes=k.split(/\s+/);
-  if(partes[0]==='mc' || partes[0]==='dj') return 'Funk';
+/* ============================================================
+   🔧 v27 — inferirGenero LIMPO
+   - Não tem lista de artistas fixa
+   - Só usa o que foi aprendido (State.brain.generos)
+   - Se não souber, retorna 'Music'
+   ============================================================ */
+function inferirGenero(artist, tagGenero, nomeOriginal){
+  // 1. TAG ID3 (mais confiável)
+  if(tagGenero && String(tagGenero).trim() && norm(tagGenero)!=='music'){
+    return String(tagGenero).trim();
+  }
+  // 2. Mapa aprendido (artista → gênero)
+  if(artist){
+    var k=norm(artist);
+    if(GENERO_POR_ARTISTA[k]) return GENERO_POR_ARTISTA[k];
+  }
+  // 3. Nome da pasta (se o arquivo veio com caminho)
+  if(nomeOriginal){
+    var partes = String(nomeOriginal).split(/[\\/]/);
+    if(partes.length > 1){
+      var pasta = norm(partes[partes.length-2]);
+      var mapaPasta = {
+        'mpb':'MPB','pop':'Pop','rock':'Rock','samba':'Samba',
+        'sertanejo':'Sertanejo','funk':'Funk','axe':'Axé','axé':'Axé',
+        'forro':'Forró','forró':'Forró','gospel':'Gospel','reggae':'Reggae',
+        'jazz':'Jazz','blues':'Blues','country':'Country',
+        'eletronica':'Eletrônica','eletrônica':'Eletrônica','eletronic':'Eletrônica',
+        'hip hop':'Hip Hop','hiphop':'Hip Hop','hip-hop':'Hip Hop','rap':'Rap'
+      };
+      if(mapaPasta[pasta]) return mapaPasta[pasta];
+    }
+  }
   return 'Music';
 }
 
@@ -1551,7 +1514,8 @@ function addArquivos(fileList){
           title=aplicarRegrasTexto(title);
           if(artist) aprenderArtista(artist);
           if(title) aprenderTitulo(title);
-          var generoFinal = tagGenero || inferirGenero(artist);
+          // 🔥 AQUI: passa tag + nome para não inventar gênero
+          var generoFinal = inferirGenero(artist, tagGenero, file.name);
           var m={
             id:'m_'+(++State.idc)+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
             file:file, originalName:file.name,
@@ -1744,13 +1708,51 @@ function _atualizarJsonReal(){
 function atualizarJson(){ _atualizarJsonReal(); }
 var atualizarJsonDebounced=debounce(_atualizarJsonReal,300);
 
+/* ============================================================
+   🔧 v27 — APLICAR GÊNERO COM CONFIRMAÇÃO (NÃO SOBRESCREVE SEM AVISAR)
+   ============================================================ */
 function aplicarGeneroEmTodas(){
   if(State.musicas.length===0){ toast('Nenhuma música.','w'); return; }
   var g=($('generoGeral').value||'').trim();
-  if(!g){ toast('Digite um gênero.','w'); return; }
-  State.musicas.forEach(function(m){ m.genero=g; });
-  snapshot(); render();
-  toast('🎼 Gênero aplicado!','s');
+  if(!g){ toast('Digite um gênero primeiro.','w'); return; }
+  
+  var semGenero = State.musicas.filter(function(m){
+    return !m.genero || norm(m.genero)==='music' || norm(m.genero)==='';
+  }).length;
+  var comGenero = State.musicas.length - semGenero;
+  
+  return modalConfirm(
+    'Aplicar gênero "'+g+'" em:\n\n'+
+    '• OK = TODAS as '+State.musicas.length+' músicas\n'+
+    '• Cancelar = só nas '+semGenero+' sem gênero\n'+
+    '   ('+comGenero+' já têm gênero e serão mantidas)',
+    'Aplicar gênero'
+  ).then(function(ok){
+    var n=0;
+    if(ok){
+      State.musicas.forEach(function(m){ m.genero=g; n++; });
+      toast('🎼 "'+g+'" aplicado em TODAS ('+n+')','s');
+    } else {
+      State.musicas.forEach(function(m){
+        if(!m.genero || norm(m.genero)==='music' || norm(m.genero)===''){
+          m.genero=g; n++;
+        }
+      });
+      toast('🎼 "'+g+'" aplicado em '+n+' sem gênero (outras mantidas)','s');
+    }
+    // Aprende o gênero para os artistas dessas músicas
+    State.musicas.forEach(function(m){
+      if(m.artist && m.genero && norm(m.genero)!=='music'){
+        if(!State.brain.generos) State.brain.generos = {};
+        if(!State.brain.generos[m.genero]) State.brain.generos[m.genero] = [];
+        var arr = State.brain.generos[m.genero];
+        if(arr.indexOf(m.artist)===-1) arr.push(m.artist);
+      }
+    });
+    salvarGeneros();
+    salvarBrain();
+    snapshot(); render();
+  });
 }
 function aplicarIdsEmTodas(){
   if(State.musicas.length===0){ toast('Nenhuma música.','w'); return; }
@@ -1762,12 +1764,33 @@ function aplicarIdsEmTodas(){
 }
 function aplicarTudoEmTodas(){
   if(State.musicas.length===0){ toast('Nenhuma música.','w'); return; }
-  var g=($('generoGeral').value||'').trim()||'Music';
+  var g=($('generoGeral').value||'').trim();
   var idIni=parseInt($('idInicial').value,10);
   if(!idIni||idIni<1) idIni=1;
-  State.musicas.forEach(function(m,i){ m.genero=g; m.idNum=idIni+i; });
-  snapshot(); render();
-  toast('✅ Gênero + IDs aplicados!','s');
+  return modalConfirm(
+    (g ? 'Aplicar gênero "'+g+'" em TODAS + ' : '')+
+    'IDs '+idIni+' a '+(idIni+State.musicas.length-1)+'?\n\n'+
+    '⚠️ Isso sobrescreve o gênero de TODAS.',
+    'Aplicar tudo', {perigoso:true}
+  ).then(function(ok){
+    if(!ok) return;
+    State.musicas.forEach(function(m,i){
+      if(g) m.genero=g;
+      m.idNum=idIni+i;
+    });
+    if(g){
+      State.musicas.forEach(function(m){
+        if(m.artist && g){
+          if(!State.brain.generos) State.brain.generos = {};
+          if(!State.brain.generos[g]) State.brain.generos[g] = [];
+          if(State.brain.generos[g].indexOf(m.artist)===-1) State.brain.generos[g].push(m.artist);
+        }
+      });
+      salvarGeneros(); salvarBrain();
+    }
+    snapshot(); render();
+    toast('✅ Gênero + IDs aplicados!','s');
+  });
 }
 function limparTodos(){
   if(State.musicas.length===0){ toast('Nenhuma música.','w'); return; }
@@ -1790,7 +1813,8 @@ function resetarCampos(){
     if(!ok) return;
     State.musicas.forEach(function(m){
       var p=parseNome(m.originalName);
-      m.artist=p.a; m.title=p.t; m.genero='Music';
+      m.artist=p.a; m.title=p.t;
+      // 🔥 v27: NÃO força 'Music' — mantém o que já tem
       m.editada=false; m.score=p.sc!=null?p.sc:0.5; m.aprendido=!!p._aprendido;
       m.corrompido=ehLixo(m.artist)||ehLixo(m.title)||norm(m.artist)===norm(m.title);
       m.newName=gerarNome(m,comExt(m.originalName));
@@ -1843,7 +1867,8 @@ function reanalisar(){
           else title = p.t;
           m.artist=aplicarRegrasTexto(artist)||'';
           m.title=aplicarRegrasTexto(title)||'';
-          m.genero=(tags&&tags.genre)?tags.genre:inferirGenero(m.artist);
+          // 🔥 v27: passa os 3 parâmetros
+          m.genero = inferirGenero(m.artist, tags&&tags.genre, m.originalName);
           m.score=p.sc!=null?p.sc:0.5;
           m.aprendido=!!p._aprendido;
           m.corrompido=ehLixo(m.artist)||ehLixo(m.title)||norm(m.artist)===norm(m.title);
@@ -1945,7 +1970,7 @@ function renderArtistas(){
     });
   }
   if(chaves.length===0){
-    lista.innerHTML='<div class="chip-vazio">'+(filtro?'🔍 Nenhum artista encontrado.':'Nenhum artista. Adicione acima.')+'</div>';
+    lista.innerHTML='<div class="chip-vazio">'+(filtro?'🔍 Nenhum artista encontrado.':'Nenhum artista ainda. Adicione acima ou carregue músicas.')+'</div>';
   } else {
     lista.innerHTML=chaves.map(function(k){
       return '<div class="chip"><span>'+esc(State.artistasConhecidos[k])+'</span><button data-k="'+escAttr(k)+'">✕</button></div>';
@@ -2009,16 +2034,6 @@ function adicionarArtistasDasMusicas(){
   renderArtistas();
   toast('🎨 '+novos+' artista(s) salvo(s)!','save');
 }
-function resetarArtistas(){
-  return modalConfirm('Restaurar lista padrão? Os adicionados serão mantidos.').then(function(ok){
-    if(!ok) return;
-    var base={};
-    ARTISTAS_BASE.forEach(function(a){ base[norm(a)]=a; });
-    Object.keys(State.artistasConhecidos).forEach(function(k){ base[k]=State.artistasConhecidos[k]; });
-    State.artistasConhecidos=base;
-    if(salvarArtistas()){ renderArtistas(); toast('↺ Padrão restaurado','save'); }
-  });
-}
 function zerarArtistas(){
   return modalConfirm('⚠️ Apagar TODOS os artistas conhecidos?','Zerar artistas',{perigoso:true}).then(function(ok){
     if(!ok) return;
@@ -2028,7 +2043,12 @@ function zerarArtistas(){
 }
 function exportarArtistas(){
   var arr=Object.keys(State.artistasConhecidos).map(function(k){ return State.artistasConhecidos[k]; }).sort();
-  var data=JSON.stringify({ artistas:arr, aliases:State.aliases, correcoes:State.brain.correcoes },null,2);
+  var data=JSON.stringify({
+    artistas:arr,
+    aliases:State.aliases,
+    correcoes:State.brain.correcoes,
+    generos:State.brain.generos
+  },null,2);
   var blob=new Blob([data],{type:'application/json'});
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
@@ -2050,12 +2070,13 @@ function processarImportArt(file){
         arr.forEach(function(a){ var k=norm(a); if(k && !State.artistasConhecidos[k]){ State.artistasConhecidos[k]=a; novos++; } });
         if(obj.aliases) Object.keys(obj.aliases).forEach(function(k){ State.aliases[k]=obj.aliases[k]; });
         if(obj.correcoes) Object.keys(obj.correcoes).forEach(function(k){ State.brain.correcoes[k]=obj.correcoes[k]; });
+        if(obj.generos) Object.keys(obj.generos).forEach(function(k){ State.brain.generos[k]=obj.generos[k]; });
       } else {
         var itens=txt.split(/[\n,;]+/).map(function(s){ return s.trim(); }).filter(Boolean);
         itens.forEach(function(a){ var k=norm(a); if(k && !State.artistasConhecidos[k]){ State.artistasConhecidos[k]=a; novos++; } });
       }
       if(salvarArtistas()){
-        salvarAliases(); salvarBrain();
+        salvarAliases(); salvarBrain(); salvarGeneros();
         renderArtistas(); renderAliases();
         toast('📥 '+novos+' artista(s) importado(s)!','save');
       }
@@ -2224,200 +2245,221 @@ function copiarJson(){
   });
 }
 
-function testarDemo(){
-  var nomes = [
-    'Foreigner - I Want To Know What Love Is (Official Music Video).mp3',
-    'Gusttavo Lima - Inventor dos Amores (Ao Vivo).mp3',
-    'Zeca Pagodinho - Deixa A Vida Me Levar.mp3',
-    'Legião Urbana - Tempo Perdido.mp3',
-    'Titulo - Artista - Ao Vivo.mp3',
-    '7 Rings - Ariana Grande.mp3',
-    'AC-DC - Back In Black.mp3',
-    'Marília Mendonça - Infiel.mp3',
-    'audio oficial - musica - 320kbps.mp3',
-    'Ao Vivo - Artista - Musica.mp3'
-  ];
-  State.musicas = [];
-  State.idc = 0;
-  nomes.forEach(function(nome){
-    var p = parseNome(nome);
-    var genero = inferirGenero(p.a);
-    var m = {
-      id:'m_'+(++State.idc)+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
-      file:null, originalName:nome,
-      artist:p.a, title:p.t, genero:genero,
-      idNum:null, editada:false,
-      score:p.sc!=null?p.sc:0.5,
-      aprendido:!!p._aprendido,
-      corrompido:ehLixo(p.a)||ehLixo(p.t)||norm(p.a)===norm(p.t)
-    };
-    m.newName = gerarNome(m, comExt(nome));
-    State.musicas.push(m);
-  });
-  snapshot(); render();
-  toast('🎯 Demo: '+nomes.length+' músicas de teste','s');
-}
-
+/* ============================================================
+   🔧 v27 — BIND DE EVENTOS
+   ============================================================ */
 function bind(){
-  $('zona').onclick = function(){ $('inp').click(); };
-  $('inp').onchange = function(e){
-    if(e.target.files && e.target.files.length){ addArquivos(e.target.files); e.target.value=''; }
-  };
-  ['dragover','dragleave','drop'].forEach(function(ev){
-    $('zona').addEventListener(ev, function(e){
-      e.preventDefault();
-      if(ev==='dragover') $('zona').classList.add('drag');
-      else $('zona').classList.remove('drag');
-      if(ev==='drop' && e.dataTransfer.files.length){ addArquivos(e.dataTransfer.files); }
-    });
+  $('inp').addEventListener('change', function(e){
+    addArquivos(e.target.files);
+    e.target.value='';
   });
+  $('zona').addEventListener('click', function(e){
+    if(e.target.tagName!=='INPUT') $('inp').click();
+  });
+
   document.querySelectorAll('[data-toggle]').forEach(function(btn){
-    btn.onclick = function(){
+    btn.addEventListener('click', function(){
       var alvo = $(btn.getAttribute('data-toggle'));
       if(alvo) alvo.classList.toggle('on');
-    };
+    });
   });
-  $('btnAddLixo').onclick = function(){ adicionarLixoManual(false); };
-  $('btnAddLixoAplicar').onclick = function(){ adicionarLixoManual(true); };
-  $('artBusca').oninput = debounce(function(e){ State.artBusca = e.target.value; renderArtistas(); }, 200);
-  $('btnLimparBusca').onclick = function(){ $('artBusca').value=''; State.artBusca=''; renderArtistas(); };
-  $('btnAddArt').onclick = adicionarArtistaConhecido;
-  $('btnAddArtAtual').onclick = adicionarArtistasDasMusicas;
-  $('btnAddMassa').onclick = adicionarMassa;
-  $('btnLimparMassa').onclick = function(){ $('artMassa').value=''; };
-  $('btnAddAlias').onclick = adicionarAlias;
-  $('btnResetArt').onclick = resetarArtistas;
-  $('btnZerarArt').onclick = zerarArtistas;
-  $('btnExportArt').onclick = exportarArtistas;
-  $('btnImportArt').onclick = importarArtistas;
-  $('inpImportArt').onchange = function(e){
+
+  $('btnAddLixo').addEventListener('click', function(){ adicionarLixoManual(false); });
+  $('btnAddLixoAplicar').addEventListener('click', function(){ adicionarLixoManual(true); });
+
+  $('btnAddArt').addEventListener('click', adicionarArtistaConhecido);
+  $('btnAddMassa').addEventListener('click', adicionarMassa);
+  $('btnAddArtAtual').addEventListener('click', adicionarArtistasDasMusicas);
+  $('btnLimparMassa').addEventListener('click', function(){ $('artMassa').value=''; });
+  $('btnZerarArt').addEventListener('click', zerarArtistas);
+  $('btnExportArt').addEventListener('click', exportarArtistas);
+  $('btnImportArt').addEventListener('click', importarArtistas);
+  $('inpImportArt').addEventListener('change', function(e){
     if(e.target.files[0]) processarImportArt(e.target.files[0]);
     e.target.value='';
-  };
-  $('btnAddAbrev').onclick = adicionarAbrev;
-  $('btnResetAbrev').onclick = resetarAbrev;
-  $('btnAplicarGenero').onclick = aplicarGeneroEmTodas;
-  $('btnAplicarId').onclick = aplicarIdsEmTodas;
-  $('btnAplicarTudo').onclick = aplicarTudoEmTodas;
-  $('btnEnsinar').onclick = abrirEnsinar;
-  $('btnLimpar').onclick = limparTodos;
-  $('btnReanalisar').onclick = reanalisar;
-  $('btnReset').onclick = resetarCampos;
-  $('btnClear').onclick = limparTudo;
-  $('btnDemo').onclick = testarDemo;
-  $('btnBrain').onclick = function(){
-    var p=$('brainPainel');
-    p.classList.toggle('on');
-    if(p.classList.contains('on')) renderBrain();
-  };
-  $('btnZip').onclick = baixarZip;
-  $('btnJson').onclick = baixarJson;
-  $('btnToggleJson').onclick = function(){
+  });
+  $('btnAddAlias').addEventListener('click', adicionarAlias);
+
+  $('btnAddAbrev').addEventListener('click', adicionarAbrev);
+  $('btnResetAbrev').addEventListener('click', resetarAbrev);
+
+  $('btnAplicarGenero').addEventListener('click', aplicarGeneroEmTodas);
+  $('btnAplicarId').addEventListener('click', aplicarIdsEmTodas);
+  $('btnAplicarTudo').addEventListener('click', aplicarTudoEmTodas);
+
+  $('btnEnsinar').addEventListener('click', abrirEnsinar);
+  $('btnLimpar').addEventListener('click', limparTodos);
+  $('btnReanalisar').addEventListener('click', reanalisar);
+  $('btnReset').addEventListener('click', resetarCampos);
+  $('btnClear').addEventListener('click', limparTudo);
+  $('btnBrain').addEventListener('click', function(){
+    $('brainPainel').classList.toggle('on');
+    renderBrain();
+  });
+
+  $('btnZip').addEventListener('click', baixarZip);
+  $('btnJson').addEventListener('click', baixarJson);
+  $('btnToggleJson').addEventListener('click', function(){
     $('jsonPainel').classList.toggle('on');
-    if($('jsonPainel').classList.contains('on')) atualizarJson();
-  };
-  $('btnCopyJson2').onclick = copiarJson;
-  $('btnDownloadJson2').onclick = baixarJson;
-  $('btnMinificar').onclick = function(){
+    atualizarJson();
+  });
+  $('btnCopyJson2').addEventListener('click', copiarJson);
+  $('btnDownloadJson2').addEventListener('click', baixarJson);
+  $('btnMinificar').addEventListener('click', function(){
     State.jsonMinificado = !State.jsonMinificado;
     atualizarJson();
-    toast(State.jsonMinificado?'🔀 Minificado':'🔀 Expandido','i');
-  };
-  document.querySelectorAll('.brain-tab').forEach(function(t){
-    t.onclick = function(){
-      document.querySelectorAll('.brain-tab').forEach(function(x){ x.classList.remove('on'); });
-      t.classList.add('on');
-      State.brainTab = t.getAttribute('data-tab');
-      renderBrain();
-    };
+    toast(State.jsonMinificado?'🔀 JSON minificado':'📄 JSON formatado','i');
   });
-  $('btnExportBrain').onclick = function(){
+
+  $('corpo').addEventListener('input', onInputEdit);
+  $('corpo').addEventListener('blur', onInputBlur, true);
+  $('corpo').addEventListener('keydown', onBuscaArtistaKey);
+  $('corpo').addEventListener('change', onBuscaArtistaChange);
+
+  $('corpo').addEventListener('click', function(e){
+    var alvo=e.target.closest('button');
+    if(!alvo) return;
+    if(alvo.dataset.net){ buscarNoCard(alvo.dataset.net); return; }
+    if(alvo.dataset.swap){ trocarArtistaTitulo(alvo.dataset.swap); return; }
+    if(alvo.dataset.salvarArt){ salvarArtistaDoCard(alvo.dataset.salvarArt); return; }
+    if(alvo.dataset.salvarTit){ salvarTituloDoCard(alvo.dataset.salvarTit); return; }
+    if(alvo.dataset.nome && alvo.dataset.mid){
+      aplicarSugestao(alvo.dataset.mid, alvo.dataset.nome);
+      return;
+    }
+  });
+
+  $('artLista').addEventListener('click', function(e){
+    var btn=e.target.closest('button[data-k]');
+    if(!btn) return;
+    var k=btn.dataset.k;
+    delete State.artistasConhecidos[k];
+    if(salvarArtistas()){ renderArtistas(); toast('🗑️ Removido','i'); }
+  });
+  $('aliasLista').addEventListener('click', function(e){
+    var btn=e.target.closest('button[data-k]');
+    if(!btn) return;
+    var k=btn.dataset.k;
+    delete State.aliases[k];
+    salvarAliases(); renderAliases();
+    toast('🗑️ Alias removido','i');
+  });
+  $('abrevLista').addEventListener('click', function(e){
+    var btn=e.target.closest('button[data-k]');
+    if(!btn) return;
+    var k=btn.dataset.k;
+    delete State.abrev[k];
+    salvarAbrev();
+    toast('🗑️ Abreviação removida','i');
+    if(State.musicas.length>0){
+      State.musicas.forEach(function(m){ m.newName=gerarNome(m,comExt(m.originalName)); });
+      render();
+    }
+  });
+
+  $('artBusca').addEventListener('input', function(e){
+    State.artBusca = e.target.value;
+    renderArtistas();
+  });
+  $('btnLimparBusca').addEventListener('click', function(){
+    $('artBusca').value='';
+    State.artBusca='';
+    renderArtistas();
+  });
+
+  // Brain tabs
+  document.querySelectorAll('.brain-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.brain-tab').forEach(function(t){ t.classList.remove('on'); });
+      tab.classList.add('on');
+      State.brainTab = tab.dataset.tab;
+      renderBrain();
+    });
+  });
+
+  $('brainConteudo').addEventListener('click', function(e){
+    var btn=e.target.closest('button');
+    if(!btn) return;
+    if(btn.dataset.brainLixo){ delete State.brain.lixo[btn.dataset.brainLixo]; salvarBrain(); renderBrain(); }
+    if(btn.dataset.brainArt){ delete State.brain.artistas[btn.dataset.brainArt]; salvarBrain(); renderBrain(); }
+    if(btn.dataset.brainTit){ delete State.brain.titulos[btn.dataset.brainTit]; salvarBrain(); renderBrain(); }
+    if(btn.dataset.brainCorr){ delete State.brain.correcoes[btn.dataset.brainCorr]; salvarBrain(); renderBrain(); }
+    if(btn.dataset.brainRegra){
+      var t=btn.dataset.brainRegra;
+      State.brain.regras=State.brain.regras.filter(function(r){ return r!==t; });
+      salvarBrain(); renderBrain(); renderListaRegras();
+    }
+  });
+
+  // Ensinar modal
+  $('ensAdd').addEventListener('click', addRegraDoInputModal);
+  $('ensOk').addEventListener('click', aplicarRegrasAgora);
+  $('ensCancel').addEventListener('click', fecharEnsinar);
+  $('ensLista').addEventListener('click', function(e){
+    var btn=e.target.closest('button[data-regra]');
+    if(!btn) return;
+    var t=btn.dataset.regra;
+    State.brain.regras=State.brain.regras.filter(function(r){ return r!==t; });
+    salvarBrain();
+    renderListaRegras();
+    atualizarPreviewEnsinar();
+  });
+
+  // Export/import brain
+  $('btnExportBrain').addEventListener('click', function(){
     var blob=new Blob([JSON.stringify(State.brain,null,2)],{type:'application/json'});
     var url=URL.createObjectURL(blob);
-    var a=document.createElement('a'); a.href=url; a.download='cerebro.json';
+    var a=document.createElement('a');
+    a.href=url; a.download='cerebro.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); },1000);
-  };
-  $('btnImportBrain').onclick = function(){ $('inpBrain').click(); };
-  $('inpBrain').onchange = function(e){
-    if(!e.target.files[0]) return;
-    var r=new FileReader();
-    r.onload=function(ev){
+    toast('📤 Cérebro exportado','s');
+  });
+  $('btnImportBrain').addEventListener('click', function(){ $('inpBrain').click(); });
+  $('inpBrain').addEventListener('change', function(e){
+    var file=e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
       try{
-        var o=JSON.parse(ev.target.result);
-        State.brain.lixo=o.lixo||State.brain.lixo;
-        State.brain.artistas=o.artistas||State.brain.artistas;
-        State.brain.titulos=o.titulos||State.brain.titulos;
-        State.brain.regras=o.regras||State.brain.regras;
-        State.brain.correcoes=o.correcoes||State.brain.correcoes;
-        salvarBrain(); renderBrain();
-        toast('📥 Cérebro importado!','save');
+        var obj=JSON.parse(ev.target.result);
+        if(obj.lixo) State.brain.lixo=obj.lixo;
+        if(obj.artistas) State.brain.artistas=obj.artistas;
+        if(obj.titulos) State.brain.titulos=obj.titulos;
+        if(obj.regras) State.brain.regras=obj.regras;
+        if(obj.correcoes) State.brain.correcoes=obj.correcoes;
+        if(obj.generos) State.brain.generos=obj.generos;
+        salvarBrain(); salvarGeneros();
+        renderBrain();
+        toast('📥 Cérebro importado','s');
       }catch(err){ toast('Arquivo inválido.','e'); }
     };
-    r.readAsText(e.target.files[0]);
+    reader.readAsText(file);
     e.target.value='';
-  };
-  $('btnResetBrain').onclick = function(){
-    modalConfirm('Apagar todo o cérebro aprendido?','Resetar cérebro',{perigoso:true}).then(function(ok){
+  });
+  $('btnResetBrain').addEventListener('click', function(){
+    modalConfirm('Apagar TUDO do cérebro? (lixo, artistas aprendidos, correções, regras, gêneros)','Resetar cérebro',{perigoso:true}).then(function(ok){
       if(!ok) return;
-      State.brain={ lixo:{}, artistas:{}, titulos:{}, regras:[], correcoes:{} };
-      salvarBrain(); renderBrain();
+      State.brain = { lixo:{}, artistas:{}, titulos:{}, regras:[], correcoes:{}, generos:{} };
+      salvarBrain(); salvarGeneros();
+      renderBrain();
       toast('🗑️ Cérebro resetado','i');
     });
-  };
-  $('ensAdd').onclick = addRegraDoInputModal;
-  $('ensCancel').onclick = fecharEnsinar;
-  $('ensOk').onclick = aplicarRegrasAgora;
-  document.body.addEventListener('click', function(e){
-    var t = e.target;
-    if(t.dataset.swap){ trocarArtistaTitulo(t.dataset.swap); return; }
-    if(t.dataset.salvarArt){ salvarArtistaDoCard(t.dataset.salvarArt); return; }
-    if(t.dataset.salvarTit){ salvarTituloDoCard(t.dataset.salvarTit); return; }
-    if(t.dataset.net){ buscarNoCard(t.dataset.net); return; }
-    if(t.dataset.nome && t.dataset.mid){ aplicarSugestao(t.dataset.mid, t.dataset.nome); return; }
-    if(t.dataset.k && t.parentElement && t.parentElement.parentElement && t.parentElement.parentElement.id==='artLista'){
-      delete State.artistasConhecidos[t.dataset.k]; salvarArtistas(); renderArtistas(); return;
-    }
-    if(t.dataset.k && t.parentElement && t.parentElement.parentElement && t.parentElement.parentElement.id==='aliasLista'){
-      delete State.aliases[t.dataset.k]; salvarAliases(); renderAliases(); return;
-    }
-    if(t.dataset.k && t.parentElement && t.parentElement.parentElement && t.parentElement.parentElement.id==='abrevLista'){
-      delete State.abrev[t.dataset.k]; salvarAbrev(); return;
-    }
-    if(t.dataset.regra){ removerRegra(t.dataset.regra); renderListaRegras(); atualizarPreviewEnsinar(); return; }
-    if(t.dataset.brainLixo){ delete State.brain.lixo[t.dataset.brainLixo]; salvarBrain(); renderBrain(); return; }
-    if(t.dataset.brainArt){ delete State.brain.artistas[t.dataset.brainArt]; salvarBrain(); renderBrain(); return; }
-    if(t.dataset.brainTit){ delete State.brain.titulos[t.dataset.brainTit]; salvarBrain(); renderBrain(); return; }
-    if(t.dataset.brainCorr){ delete State.brain.correcoes[t.dataset.brainCorr]; salvarBrain(); renderBrain(); return; }
-    if(t.dataset.brainRegra){ removerRegra(t.dataset.brainRegra); renderBrain(); return; }
-  });
-  document.body.addEventListener('input', function(e){
-    if(e.target.dataset && e.target.dataset.id) onInputEdit(e);
-    else if(e.target.dataset && e.target.dataset.buscaId) onBuscaArtistaKey(e);
-  });
-  document.body.addEventListener('change', function(e){
-    if(e.target.dataset && e.target.dataset.buscaId) onBuscaArtistaChange(e);
-  });
-  document.body.addEventListener('blur', function(e){
-    if(e.target.dataset && e.target.dataset.id) onInputBlur(e);
-  }, true);
-  document.addEventListener('keydown', function(e){
-    if(e.ctrlKey || e.metaKey){
-      if(e.key==='z'){ e.preventDefault(); if(e.shiftKey) refazer(); else desfazer(); }
-      if(e.key==='y'){ e.preventDefault(); refazer(); }
-    }
   });
 }
 
+/* ============================================================
+   🔧 v27 — INICIALIZAÇÃO
+   ============================================================ */
 function init(){
   carregarTudo();
-  bind();
   renderArtistas();
   renderAliases();
   renderAbrev();
-  atualizarBrainStats();
+  bind();
+  stats();
   render();
-  console.log('✅ Editor v26 inicializado');
+  atualizarJson();
+  console.log('🎵 Editor v27 — listas vazias, aprendizado sob demanda');
 }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
